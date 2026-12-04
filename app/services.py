@@ -53,7 +53,8 @@ def count_students(
     group_id: int | None = None,
     admission_year: int | None = None,
 ) -> dict[str, int]:
-    query = select(Student.study_form, func.count()).where(Student.is_active.is_(True))
+    # func.count создаётся SQLAlchemy динамически, Pylint ошибочно считает его невызываемым
+    query = select(Student.study_form, func.count()).where(Student.is_active.is_(True))  # pylint: disable=not-callable
     if group_id is not None:
         query = query.where(Student.group_id == group_id)
     if admission_year is not None:
@@ -171,7 +172,9 @@ def create_curriculum_item(db: Session, user: AppUser, data: schemas.CurriculumI
 def update_curriculum_item(db: Session, user: AppUser, item_id: int, data: schemas.CurriculumIn) -> CurriculumItem:
     obj = get_or_404(db, CurriculumItem, item_id, "Строка учебного плана")
     if data.control_form != obj.control_form:
-        grades = db.scalar(select(func.count()).select_from(Grade).where(Grade.curriculum_item_id == obj.id))
+        grades = db.scalar(
+            select(func.count()).select_from(Grade).where(Grade.curriculum_item_id == obj.id)  # pylint: disable=not-callable
+        )
         if grades:
             raise ControlFormLocked(
                 f"Нельзя сменить форму отчётности: по этой строке плана уже выставлено оценок: {grades}",

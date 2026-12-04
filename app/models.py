@@ -1,5 +1,9 @@
 """Модель данных (приложение Б технического задания)."""
 
+# Pylint не понимает типизацию SQLAlchemy 2: Mapped[...] и func.now() создаются динамически,
+# поэтому unsubscriptable-object и not-callable здесь ложные срабатывания (код проверен тестами).
+# pylint: disable=unsubscriptable-object,not-callable
+
 from datetime import date, datetime
 
 from sqlalchemy import (
