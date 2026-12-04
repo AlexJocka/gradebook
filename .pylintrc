@@ -1,0 +1,28 @@
+# Настройки Pylint для проекта GradeBook (ЛР6).
+# Сборка в TeamCity падает только на сообщениях категорий error (E) и fatal (F),
+# остальные категории попадают в отчёт как замечания.
+
+[MAIN]
+ignore=.venv,venv,volumes
+jobs=0
+
+[FORMAT]
+max-line-length=120
+
+[DESIGN]
+# Обработчики FastAPI получают зависимости через параметры (Depends), поэтому параметров больше 5
+max-args=8
+max-positional-arguments=8
+max-locals=20
+
+[MESSAGES CONTROL]
+disable=
+    # Docstring обязательны только для модулей; назначение обработчиков описано в summary маршрутов
+    missing-class-docstring,
+    missing-function-docstring,
+    # Модели SQLAlchemy и схемы pydantic по смыслу не имеют публичных методов
+    too-few-public-methods,
+
+[REPORTS]
+output-format=text
+score=yes
