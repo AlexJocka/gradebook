@@ -115,6 +115,18 @@ docker compose down               # остановка (данные остаю�
 
 СУБД доступна только с самого стенда: `127.0.0.1:54321`.
 
+## Тесты
+
+Юнит- и интеграционные тесты (pytest) лежат в `tests/`. Интеграционные тесты обращаются к API через `TestClient` и работают с настоящей СУБД.
+
+```bash
+pip install -r requirements-dev.txt
+pytest                                                    # SQLite во временном каталоге
+TEST_DATABASE_URL=<адрес PostgreSQL> pytest --cov=app        # PostgreSQL
+```
+
+В TeamCity шаг «Tests (pytest)» запускает временный контейнер PostgreSQL 16, выполняет тесты для любой ветки и останавливает сборку, если хотя бы один тест не прошёл. Отчёт о покрытии сохраняется в артефактах `reports/coverage`.
+
 ## Лицензия
 
 [MIT](LICENSE)
