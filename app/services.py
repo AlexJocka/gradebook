@@ -256,7 +256,8 @@ def update_grade(db: Session, user: AppUser, grade_id: int, data: schemas.GradeU
 
 # ---------- Средний балл и задолженности ----------
 EXAM_MARKS = ("5", "4", "3", "2")
-DEBT_RESULTS = ("2", "fail")
+# Задолженностью считается неудовлетворительная оценка за экзамен
+DEBT_RESULTS = ("2",)
 
 
 def performance(db: Session, student_ids: list[int] | None = None) -> dict[int, dict]:
