@@ -56,7 +56,76 @@ Python 3.12 · FastAPI · SQLAlchemy 2 · Alembic · Jinja2 · PostgreSQL 16 · 
 
 ## Сборка и запуск
 
-_Раздел будет заполнен вместе с Dockerfile и docker-compose.yaml._
+### Без Docker (прототип)
+
+Нужен Python 3.11 или новее. По умолчанию данные хранятся в SQLite (`gradebook.db`); для PostgreSQL задайте `DATABASE_URL`.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -m app.seed --demo        # администратор и демонстрационные данные
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Пароли пользователей `admin`, `methodist`, `teacher` задаются переменными `ADMIN_PASSWORD` и `DEMO_PASSWORD`; если их нет, `app.seed` сгенерирует пароли и выведет их в консоль.
+
+После запуска:
+
+- веб-интерфейс: http://localhost:8000
+- описание API: http://localhost:8000/docs
+- проверка работоспособности: http://localhost:8000/health
+
+### Переменные окружения
+
+| Переменная | Назначение | По умолчанию |
+|---|---|---|
+| `DATABASE_URL` | строка подключения SQLAlchemy | `sqlite:///./gradebook.db` |
+| `SECRET_KEY` | ключ подписи сессий | случайный при каждом запуске |
+| `APP_ENV` | `dev`, `stage` или `prod` | `dev` |
+| `SESSION_MAX_AGE` | время жизни сессии, с | `1800` |
+| `COOKIE_SECURE` | передавать cookie сессии только по HTTPS | `false` |
+| `LOG_DIR` | каталог для файла журнала `gradebook.log` | не задан (только stdout) |
+
+### В Docker
+
+Нужны Docker Engine и плагин Docker Compose.
+
+Только приложение (данные в SQLite внутри контейнера):
+
+```bash
+docker build -t gradebook:local .
+docker run -d --name gradebook -p 8000:8000 -e SECRET_KEY=<ключ> -e SEED_DEMO=true gradebook:local
+```
+
+Приложение и PostgreSQL 16:
+
+```bash
+cp .env.example .env              # задайте POSTGRES_PASSWORD, SECRET_KEY и пароли пользователей
+mkdir -p volumes/logs volumes/postgres
+docker compose up -d --build      # сборка и запуск в фоне
+docker compose logs -f            # вывод stdout и stderr
+docker compose down               # остановка (данные остаются в volumes/)
+```
+
+| Каталог на хосте | В контейнере | Что хранится |
+|---|---|---|
+| `volumes/postgres` | `/var/lib/postgresql/data` | файлы БД PostgreSQL |
+| `volumes/logs` | `/app/logs` | журнал приложения `gradebook.log` |
+
+СУБД доступна только с самого стенда: `127.0.0.1:54321`.
+
+## Тесты
+
+Юнит- и интеграционные тесты (pytest) лежат в `tests/`. Интеграционные тесты обращаются к API через `TestClient` и работают с настоящей СУБД.
+
+```bash
+pip install -r requirements-dev.txt
+pytest                                                    # SQLite во временном каталоге
+TEST_DATABASE_URL=<адрес PostgreSQL> pytest --cov=app        # PostgreSQL
+```
+
+В TeamCity шаг «Tests (pytest)» запускает временный контейнер PostgreSQL 16, выполняет тесты для любой ветки и останавливает сборку, если хотя бы один тест не прошёл. Отчёт о покрытии сохраняется в артефактах `reports/coverage`.
 
 ## Лицензия
 
