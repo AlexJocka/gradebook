@@ -8,6 +8,7 @@
     <label>Фамилия<input name="last_name" value="{{ s.last_name }}" required maxlength="100"></label>
     <label>Имя<input name="first_name" value="{{ s.first_name }}" required maxlength="100"></label>
     <label>Отчество<input name="middle_name" value="{{ s.middle_name or '' }}" maxlength="100"></label>
+    <label>№ зачётной книжки<input name="record_book_no" value="{{ s.record_book_no or '' }}" maxlength="16" pattern="[0-9A-Za-zА-Яа-яЁё/\-]+"></label>
     <label>Год поступления<input name="admission_year" type="number" min="1990" max="2100" value="{{ s.admission_year }}" required></label>
     <label>Форма обучения
       <select name="study_form">{% for k, v in STUDY_FORMS.items() %}<option value="{{ k }}" {{ 'selected' if s.study_form == k }}>{{ v }}</option>{% endfor %}</select>

@@ -69,9 +69,12 @@ class Student(Base):
     __table_args__ = (
         CheckConstraint(_in("study_form", STUDY_FORMS), name="ck_student_study_form"),
         CheckConstraint("admission_year BETWEEN 1990 AND 2100", name="ck_student_admission_year"),
+        UniqueConstraint("record_book_no", name="uq_student_record_book_no"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # Номер зачётной книжки (версия 0.3.0, миграция db/migrations/001_student_record_book_no.sql)
+    record_book_no: Mapped[str | None] = mapped_column(String(16), nullable=True)
     last_name: Mapped[str] = mapped_column(String(100))
     first_name: Mapped[str] = mapped_column(String(100))
     middle_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
