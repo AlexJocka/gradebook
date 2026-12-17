@@ -49,14 +49,20 @@ class StudentIn(BaseModel):
     last_name: str = Field(min_length=1, max_length=100)
     first_name: str = Field(min_length=1, max_length=100)
     middle_name: str | None = Field(default=None, max_length=100)
+    record_book_no: str | None = Field(
+        default=None, max_length=16, pattern=r"^[0-9A-Za-zА-Яа-яЁё/-]+$", examples=["241-326-07"],
+        description="Номер зачётной книжки, уникален; пусто, если ещё не выдана",
+    )
     admission_year: int = Field(ge=1990, le=2100)
     study_form: StudyForm
     group_id: int
     is_active: bool = True
 
-    @field_validator("middle_name")
+    @field_validator("middle_name", "record_book_no", mode="before")
     @classmethod
-    def empty_to_none(cls, v: str | None) -> str | None:
+    def empty_to_none(cls, v):
+        if isinstance(v, str):
+            v = v.strip()
         return v or None
 
 

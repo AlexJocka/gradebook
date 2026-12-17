@@ -141,7 +141,7 @@ def students_page(
     if study_form:
         query = query.where(Student.study_form == study_form)
     if q:
-        query = query.where(Student.last_name.ilike(f"{q}%"))
+        query = query.where(services.student_search(q))
     return render(
         request,
         "students.html",
@@ -159,6 +159,7 @@ def _student_form(form) -> schemas.StudentIn:
         last_name=form.get("last_name", "").strip(),
         first_name=form.get("first_name", "").strip(),
         middle_name=form.get("middle_name", "").strip() or None,
+        record_book_no=form.get("record_book_no", "").strip() or None,
         admission_year=_int(form.get("admission_year")),
         study_form=form.get("study_form"),
         group_id=_int(form.get("group_id")),

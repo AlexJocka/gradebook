@@ -52,6 +52,40 @@ def test_search_students_by_last_name(client, world):  # pylint: disable=unused-
     assert [s["full_name"] for s in response.json()] == ["Петрова Анна"]
 
 
+def test_record_book_saved_and_found(client, world):
+    response = client.post("/api/students", json=_student(world, record_book_no=" 2025-0417 "),
+                           auth=auth("methodist"))
+    assert response.status_code == 201
+    assert response.json()["record_book_no"] == "2025-0417"  # пробелы по краям отбрасываются
+    found = client.get("/api/students", params={"q": "2025-0417"}, auth=auth("teacher")).json()
+    assert [s["full_name"] for s in found] == ["Новиков Илья"]
+
+
+def test_record_book_empty_is_null(client, world):
+    response = client.post("/api/students", json=_student(world, record_book_no=""), auth=auth("methodist"))
+    assert response.status_code == 201
+    assert response.json()["record_book_no"] is None
+
+
+def test_record_book_duplicate(client, world):
+    first = client.post("/api/students", json=_student(world, record_book_no="2025-0001"), auth=auth("methodist"))
+    assert first.status_code == 201
+    response = client.post("/api/students", json=_student(world, last_name="Зайцев", record_book_no="2025-0001"),
+                           auth=auth("methodist"))
+    assert response.status_code == 409
+    assert response.json()["code"] == "GB-003"
+    # повторное сохранение того же студента со своим номером не считается дублем
+    student_id = first.json()["id"]
+    response = client.put(f"/api/students/{student_id}", json=_student(world, record_book_no="2025-0001"),
+                          auth=auth("methodist"))
+    assert response.status_code == 200
+
+
+def test_record_book_format(client, world):
+    response = client.post("/api/students", json=_student(world, record_book_no="12 34;--"), auth=auth("methodist"))
+    assert response.status_code == 422
+
+
 def test_curriculum_duplicate(client, world):
     data = {"specialty_id": world["specialty"].id, "discipline_id": world["databases"].id, "semester": 3,
             "hours": 108, "control_form": "exam"}

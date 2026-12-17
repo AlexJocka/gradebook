@@ -1,6 +1,6 @@
 """Бизнес-логика функций Ф1–Ф5. Каждая операция изменения пишет событие в журнал (Ф7)."""
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app import audit, schemas
@@ -126,8 +126,25 @@ def create_discipline(db: Session, user: AppUser, data: schemas.DisciplineIn) ->
 
 
 # ---------- Ф3. Студенты ----------
+def student_search(q: str):
+    """Условие поиска студента: начало фамилии или точный номер зачётной книжки."""
+    return or_(Student.last_name.ilike(f"{q}%"), Student.record_book_no == q.strip())
+
+
+def _check_record_book(db: Session, record_book_no: str | None, student_id: int | None = None) -> None:
+    if not record_book_no:
+        return
+    query = select(Student).where(Student.record_book_no == record_book_no)
+    if student_id is not None:
+        query = query.where(Student.id != student_id)
+    if db.scalar(query):
+        raise DuplicateRecord(f"Зачётная книжка № {record_book_no} уже выдана другому студенту",
+                              record_book_no=record_book_no)
+
+
 def create_student(db: Session, user: AppUser, data: schemas.StudentIn) -> Student:
     get_or_404(db, StudyGroup, data.group_id, "Группа")
+    _check_record_book(db, data.record_book_no)
     obj = Student(**data.model_dump())
     db.add(obj)
     db.flush()
@@ -139,6 +156,7 @@ def create_student(db: Session, user: AppUser, data: schemas.StudentIn) -> Stude
 def update_student(db: Session, user: AppUser, student_id: int, data: schemas.StudentIn) -> Student:
     obj = get_or_404(db, Student, student_id, "Студент")
     get_or_404(db, StudyGroup, data.group_id, "Группа")
+    _check_record_book(db, data.record_book_no, student_id)
     diff = _changes(obj, data.model_dump())
     if diff:
         audit.write(db, user, "update", "student", obj.id, diff)
