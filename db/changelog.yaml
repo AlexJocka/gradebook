@@ -1,0 +1,7 @@
+# Главный журнал изменений Liquibase: применяет все скрипты каталога migrations/
+# в порядке имён (000_baseline.sql, 001_..., 002_...). Каждый скрипт выполняется один раз,
+# выполненные изменения Liquibase отмечает в таблице databasechangelog.
+databaseChangeLog:
+  - includeAll:
+      path: migrations/
+      relativeToChangelogFile: true
