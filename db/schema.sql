@@ -1,6 +1,6 @@
--- Актуальная схема БД GradeBook (PostgreSQL 16), версия приложения 0.3.0.
--- Выгружена штатным средством СУБД с TEST-стенда:
---   docker exec gradebook_db pg_dump -U gradebook -d gradebook --schema-only --no-owner --no-privileges --restrict-key=gradebook
+-- Актуальная схема БД GradeBook (PostgreSQL 16), версия приложения 0.3.1.
+-- Выгружена штатным средством СУБД с TEST-стенда (таблицы Liquibase не включаются):
+--   docker exec gradebook_db pg_dump -U gradebook -d gradebook --schema-only --no-owner --no-privileges --restrict-key=gradebook --exclude-table='databasechangelog*'
 --
 -- PostgreSQL database dump
 --
@@ -474,6 +474,27 @@ ALTER TABLE ONLY public.grade
 
 ALTER TABLE ONLY public.student
     ADD CONSTRAINT uq_student_record_book_no UNIQUE (record_book_no);
+
+
+--
+-- Name: ix_audit_log_created_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_audit_log_created_at ON public.audit_log USING btree (created_at);
+
+
+--
+-- Name: ix_grade_curriculum_item_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_grade_curriculum_item_id ON public.grade USING btree (curriculum_item_id);
+
+
+--
+-- Name: ix_student_group_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX ix_student_group_id ON public.student USING btree (group_id);
 
 
 --
