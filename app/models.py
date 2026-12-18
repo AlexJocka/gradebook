@@ -69,15 +69,18 @@ class Student(Base):
     __table_args__ = (
         CheckConstraint(_in("study_form", STUDY_FORMS), name="ck_student_study_form"),
         CheckConstraint("admission_year BETWEEN 1990 AND 2100", name="ck_student_admission_year"),
+        UniqueConstraint("record_book_no", name="uq_student_record_book_no"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # Номер зачётной книжки (версия 0.3.0, миграция db/migrations/001_student_record_book_no.sql)
+    record_book_no: Mapped[str | None] = mapped_column(String(16), nullable=True)
     last_name: Mapped[str] = mapped_column(String(100))
     first_name: Mapped[str] = mapped_column(String(100))
     middle_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
     admission_year: Mapped[int] = mapped_column(SmallInteger)
     study_form: Mapped[str] = mapped_column(String(16))
-    group_id: Mapped[int] = mapped_column(ForeignKey("study_group.id"))
+    group_id: Mapped[int] = mapped_column(ForeignKey("study_group.id"), index=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
     group: Mapped[StudyGroup] = relationship(lazy="joined")
@@ -138,7 +141,7 @@ class Grade(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     academic_year: Mapped[str] = mapped_column(String(9))
     student_id: Mapped[int] = mapped_column(ForeignKey("student.id"))
-    curriculum_item_id: Mapped[int] = mapped_column(ForeignKey("curriculum_item.id"))
+    curriculum_item_id: Mapped[int] = mapped_column(ForeignKey("curriculum_item.id"), index=True)
     result: Mapped[str] = mapped_column(String(8))
     graded_on: Mapped[date] = mapped_column(Date)
     teacher_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
@@ -152,7 +155,7 @@ class AuditLog(Base):
     __tablename__ = "audit_log"
 
     id: Mapped[int] = mapped_column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     user_id: Mapped[int | None] = mapped_column(ForeignKey("app_user.id"), nullable=True)
     action: Mapped[str] = mapped_column(String(32))
     entity: Mapped[str | None] = mapped_column(String(64), nullable=True)

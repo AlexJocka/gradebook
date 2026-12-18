@@ -87,7 +87,7 @@ def add_discipline(data: schemas.DisciplineIn, db: Session = Depends(get_db), us
 def list_students(
     group_id: int | None = None,
     study_form: schemas.StudyForm | None = None,
-    q: str | None = Query(default=None, description="Поиск по фамилии"),
+    q: str | None = Query(default=None, description="Поиск по началу фамилии или номеру зачётной книжки"),
     db: Session = Depends(get_db),
     _: AppUser = Depends(ANY),
 ):
@@ -97,7 +97,7 @@ def list_students(
     if study_form:
         query = query.where(Student.study_form == study_form)
     if q:
-        query = query.where(Student.last_name.ilike(f"{q}%"))
+        query = query.where(services.student_search(q))
     return db.scalars(query).all()
 
 

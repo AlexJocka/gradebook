@@ -4,7 +4,7 @@ import bcrypt
 import pytest
 
 from app import errors, hooks
-from app.models import Student
+from app.models import Base, Student
 from app.security import hash_password, verify_password
 from app.services import _check_result
 
@@ -107,3 +107,12 @@ def test_forbidden_results(form, result):
 def test_student_full_name_without_middle_name():
     assert Student(last_name="Иванов", first_name="Иван").full_name == "Иванов Иван"
     assert Student(last_name="Иванов", first_name="Иван", middle_name="Иванович").full_name == "Иванов Иван Иванович"
+
+
+def test_model_matches_db_migrations():
+    """Имена индексов и ограничений модели совпадают с миграциями db/migrations (001, 002)."""
+    indexes = {ix.name for table in Base.metadata.tables.values() for ix in table.indexes}
+    assert {"ix_grade_curriculum_item_id", "ix_student_group_id", "ix_audit_log_created_at"} <= indexes
+    student = Base.metadata.tables["student"]
+    assert "uq_student_record_book_no" in {c.name for c in student.constraints}
+    assert student.c.record_book_no.type.length == 16 and student.c.record_book_no.nullable
